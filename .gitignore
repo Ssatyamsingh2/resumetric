@@ -1,0 +1,34 @@
+# ============================================================
+# ResuMetric - Git Ignore
+# ============================================================
+
+# -------------------- Java / Maven --------------------
+backend/target/
+backend/*.log
+backend/cp.txt
+*.class
+*.log
+
+# -------------------- Node / Vite ---------------------
+frontend/node_modules/
+frontend/dist/
+
+# -------------------- Local secrets -------------------
+.env
+.env.*
+!.env.example
+
+# Keep local Spring configuration with API keys/passwords
+backend/src/main/resources/application.properties
+
+# -------------------- Generated diagnostics ------------
+backend/startup-error.txt
+
+# -------------------- IDE ------------------------------
+.vscode/
+.idea/
+*.iml
+
+# -------------------- OS --------------------------------
+.DS_Store
+Thumbs.db
