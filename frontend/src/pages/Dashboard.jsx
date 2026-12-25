@@ -4,7 +4,8 @@ import client from '../api/client.js'
 import { useAuth } from '../context/AuthContext.jsx'
 
 export default function Dashboard() {
-  const [history, setHistory] = useState([])
+  const [history, setHistory] = useState(null)
+  const [historyError, setHistoryError] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
   const [dragActive, setDragActive] = useState(false)
@@ -12,11 +13,20 @@ export default function Dashboard() {
   const navigate = useNavigate()
   const { user } = useAuth()
 
-  const loadHistory = () => {
-    client.get('/api/resume/history').then((res) => setHistory(res.data)).catch(() => {})
-  }
+  useEffect(() => {
+    let active = true
+    client.get('/api/resume/history')
+      .then(({ data }) => {
+        if (!active) return
+        if (Array.isArray(data)) setHistory(data)
+        else setHistoryError(true)
+      })
+      .catch(() => {
+        if (active) setHistoryError(true)
+      })
 
-  useEffect(() => { loadHistory() }, [])
+    return () => { active = false }
+  }, [])
 
   const upload = async (file) => {
     if (!file) return
@@ -79,7 +89,11 @@ export default function Dashboard() {
         <h2>Past analyses</h2>
       </div>
 
-      {history.length === 0 ? (
+      {historyError ? (
+        <p className="alert-error" role="alert">Could not load past analyses. Refresh the page to try again.</p>
+      ) : history === null ? (
+        <p className="muted" role="status">Loading past analyses…</p>
+      ) : history.length === 0 ? (
         <p className="muted">No resumes analyzed yet — upload one above to get started.</p>
       ) : (
         <div className="history-list">
