@@ -188,6 +188,7 @@ export default function Results() {
           <select
             id="country"
             value={country}
+            disabled={jobsLoading}
             onChange={(event) => {
               setCountry(event.target.value)
               setJobs([])
@@ -234,8 +235,10 @@ export default function Results() {
             id="location"
             type="text"
             value={location}
+            disabled={jobsLoading}
             onChange={(event) => {
               setLocation(event.target.value)
+              setJobs([])
               setError('')
             }}
             onKeyDown={(event) => {
