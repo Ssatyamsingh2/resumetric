@@ -9,6 +9,7 @@ export default function Dashboard() {
   const [error, setError] = useState('')
   const [dragActive, setDragActive] = useState(false)
   const fileRef = useRef(null)
+  const uploadInProgress = useRef(false)
   const navigate = useNavigate()
   const { user } = useAuth()
 
@@ -19,12 +20,13 @@ export default function Dashboard() {
   useEffect(() => { loadHistory() }, [])
 
   const upload = async (file) => {
-    if (!file) return
+    if (!file || uploadInProgress.current) return
+    uploadInProgress.current = true
     setError('')
     setUploading(true)
-    const formData = new FormData()
-    formData.append('file', file)
     try {
+      const formData = new FormData()
+      formData.append('file', file)
       const res = await client.post('/api/resume/analyze', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       })
@@ -32,6 +34,8 @@ export default function Dashboard() {
     } catch (err) {
       setError(err.response?.data?.message || 'Analysis failed. Try again.')
     } finally {
+      uploadInProgress.current = false
+      if (fileRef.current) fileRef.current.value = ''
       setUploading(false)
     }
   }
@@ -61,6 +65,7 @@ export default function Dashboard() {
           type="file"
           accept=".pdf,.docx"
           hidden
+          disabled={uploading}
           onChange={(e) => upload(e.target.files?.[0])}
         />
         {uploading ? (
